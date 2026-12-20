@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#101a37">
+  <title>弹弹星球</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="game-shell" aria-label="弹弹星球游戏">
+      <div class="hud">
+        <div class="hud-item"><span>得分</span><strong id="score">0000</strong></div>
+        <div class="level-pill"><span class="level-dot"></span><span id="level">第 1 关</span></div>
+        <div class="hud-item hud-right"><span>生命</span><strong id="lives">♥ ♥ ♥</strong></div>
+      </div>
+
+      <div class="playfield-wrap">
+        <canvas id="game" aria-label="游戏画布"></canvas>
+      </div>
+      <div class="overlay" id="overlay">
+        <div class="overlay-content" id="welcomePanel">
+          <h2 class="sr-only" id="overlayTitle">弹弹星球</h2>
+          <div class="home-score-card" role="group" aria-label="最高分"><span>最高分</span><strong id="bestScore">0000</strong></div>
+          <p class="overlay-copy hidden" id="overlayCopy"></p>
+          <div class="home-actions">
+            <button class="home-rank-button hidden" id="homeLeaderboardButton" type="button">
+              <span class="rank-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>查看排行榜</span>
+              <span class="rank-chevron" aria-hidden="true">›</span>
+            </button>
+            <button class="play-button ui-pressable" id="startButton"><span class="play-triangle" aria-hidden="true">▶</span><span id="startLabel">开始游戏</span></button>
+            <button class="level-select-shortcut hidden" id="levelSelectShortcut" type="button">选择其他关卡</button>
+          </div>
+        </div>
+        <section class="level-select-panel hidden" id="levelSelectPanel" aria-label="选择关卡">
+          <header class="level-select-header">
+            <button class="level-back ui-pressable" id="backHomeButton" type="button" aria-label="返回首页">‹</button>
+            <div class="level-select-title"><h2>选择关卡</h2></div>
+            <button class="sound-button ui-pressable" id="soundButton" type="button" data-sound="on" aria-label="关闭音效" aria-pressed="true" title="音效开关"><span class="sound-icon" aria-hidden="true">♫</span></button>
+          </header>
+          <div class="level-path-scroll" id="levelPathScroll">
+            <div class="level-path" id="levelPath" aria-label="四十个关卡"></div>
+          </div>
+          <div class="level-select-footer hidden" id="levelSelectFooter">
+            <p class="level-select-status" id="levelSelectStatus" role="status"></p>
+            <button class="level-retry-button hidden" id="levelProgressRetry" type="button">重试读取</button>
+          </div>
+        </section>
+        <section class="result-panel hidden" id="resultPanel" aria-live="polite" aria-label="本关成绩">
+          <div class="result-topline">
+            <div class="result-mark"><span aria-hidden="true">✦</span><span id="resultKicker">本关通关</span></div>
+          </div>
+          <div class="result-level-row"><strong id="resultLevel">第 1 关</strong><span class="result-badge">星轨挑战</span></div>
+          <div class="result-score"><strong id="resultScore">0</strong><span>分</span></div>
+          <div class="result-summary" id="resultSummary" role="group" aria-label="本关成绩明细">
+            <div class="summary-item"><span class="summary-label">撞砖次数</span><strong class="summary-value" id="summaryHits">0 次</strong></div>
+            <div class="summary-item"><span class="summary-label">连击得分</span><strong class="summary-value" id="summaryHitScore">0</strong></div>
+            <div class="summary-item"><span class="summary-label">剩余生命奖励</span><strong class="summary-value" id="summaryLifeBonus">+0</strong></div>
+            <div class="summary-item"><span class="summary-label">通关速度奖励</span><strong class="summary-value" id="summarySpeedBonus">+0</strong></div>
+          </div>
+          <button class="rank-button hidden" id="leaderboardButton" type="button">查看排行榜</button>
+          <p class="rank-inline-status" id="rankInlineStatus" aria-live="polite"></p>
+          <button class="poster-share-button" id="posterShareButton" type="button">发布成绩海报</button>
+          <button class="comment-share-button" id="commentShareButton" type="button">发通关评论</button>
+          <button class="share-button ui-pressable" id="shareButton" disabled>发布本局视频</button>
+          <p class="poster-share-status" id="posterShareStatus" aria-live="polite"></p>
+          <p class="comment-share-status" id="commentShareStatus" role="status" aria-live="polite"></p>
+          <p class="share-status" id="shareStatus" aria-live="polite"></p>
+          <div class="result-actions">
+            <button class="result-action ui-pressable" id="restartButton" type="button"><span aria-hidden="true">↻</span>重玩</button>
+            <button class="result-action ui-pressable" id="playButton"><span id="playLabel">下一关</span><span aria-hidden="true">›</span></button>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="rank-dialog hidden" id="leaderboardDialog" role="dialog" aria-modal="true" aria-labelledby="rankTitle" aria-hidden="true">
+      <div class="rank-card">
+        <div class="rank-heading">
+          <button class="rank-nav" id="rankClose" type="button" aria-label="返回">‹</button>
+          <div class="rank-heading-title"><p class="rank-kicker">STAR ARCADE</p><h2 id="rankTitle">星球闯关榜</h2></div>
+          <button class="rank-refresh" id="rankRefresh" type="button" aria-label="刷新排行榜">↻</button>
+        </div>
+        <div class="rank-tabs" role="tablist" aria-label="排行榜周期">
+          <button type="button" role="tab" data-period="all" aria-selected="true">总榜</button>
+          <button type="button" role="tab" data-period="week" aria-selected="false">周榜</button>
+          <button type="button" role="tab" data-period="day" aria-selected="false">日榜</button>
+        </div>
+        <p class="rank-caption" id="rankCaption">榜单按连续闯关表现分排序</p>
+        <ol class="rank-list" id="rankList" aria-live="polite"><li class="rank-empty">正在读取排行榜…</li></ol>
+        <div class="rank-me-card" aria-live="polite">
+          <span class="rank-me-trophy" aria-hidden="true">🏆</span>
+          <div class="rank-me-copy"><span id="rankMePeriod">总榜 · 我的成绩</span><strong id="rankMePosition">读取中…</strong><small id="rankMeScore"></small></div>
+          <span class="rank-me-star" aria-hidden="true">✦</span>
+        </div>
+        <p class="rank-footnote" id="rankFootnote">昵称由小红书平台提供；此游戏不会收集或保存个人资料。</p>
+      </div>
+    </section>
+  </main>
+  <script defer src="./replay-timeline.js"></script>
+  <script defer src="./mp4-export.js"></script>
+  <script defer src="./live-recording.js"></script>
+  <script defer src="./game.js"></script>
+</body>
+</html>
