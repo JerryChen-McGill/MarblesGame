@@ -80,7 +80,7 @@
   let lives = 3;
   let level = 1;
   const maxLevel = 40;
-  let unlockedLevel = 1;
+  let unlockedLevel = maxLevel;
   let completedLevel = 0;
   let progressStorageState = 'unloaded';
   let progressStorageTool = null;
